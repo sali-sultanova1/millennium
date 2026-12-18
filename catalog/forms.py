@@ -6,6 +6,16 @@ from django.utils import timezone
 from .models import Tour
 
 
+class BoundedImageField(forms.ImageField):
+    def to_python(self, data):
+        if getattr(data, "size", 0) > 15 * 1024 * 1024:
+            raise forms.ValidationError("Размер фотографии должен быть не больше 15 МБ.")
+        image = super().to_python(data)
+        if image and image.image.width * image.image.height > 30_000_000:
+            raise forms.ValidationError("Разрешение фотографии должно быть не больше 30 мегапикселей.")
+        return image
+
+
 class CatalogFilterForm(forms.Form):
     departure_from = forms.DateField(label="Вылет с", required=False, input_formats=["%Y-%m-%d"], widget=forms.DateInput(format="%Y-%m-%d", attrs={"type": "date", "form": "catalog-search"}))
     departure_to = forms.DateField(label="Вылет по", required=False, input_formats=["%Y-%m-%d"], widget=forms.DateInput(format="%Y-%m-%d", attrs={"type": "date", "form": "catalog-search"}))

@@ -1,4 +1,4 @@
-from datetime import date
+from datetime import date, timedelta
 from decimal import Decimal
 from unittest.mock import patch
 
@@ -6,6 +6,7 @@ from django.core.exceptions import ValidationError
 from django.db.models.deletion import ProtectedError
 from django.test import TestCase
 from django.urls import reverse
+from django.utils import timezone
 
 from .models import Destination, Tour, TourImage
 
@@ -172,6 +173,20 @@ class CatalogViewsTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertTemplateUsed(response, "catalog/tour_list.html")
         self.assertContains(response, self.tour.title)
+
+    def test_expired_tour_is_unavailable_in_public_entry_points(self):
+        self.tour.departure_date = timezone.localdate() - timedelta(days=1)
+        self.tour.save(update_fields=["departure_date"])
+
+        self.assertNotContains(self.client.get(reverse("home")), self.tour.title)
+        favorites = self.client.get(reverse("catalog:favorites_items"), {"ids": self.tour.pk})
+        self.assertNotContains(favorites, self.tour.title)
+        self.assertIn("no-store", favorites["Cache-Control"])
+
+        for route in ("catalog:tour_detail", "inquiries:tour_create"):
+            with self.subTest(route=route):
+                response = self.client.get(reverse(route, args=[self.tour.slug]))
+                self.assertEqual(response.status_code, 404)
 
     def test_tour_list_hides_unpublished_tour(self):
         self.tour.is_active = False

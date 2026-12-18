@@ -1,5 +1,12 @@
 const menu = document.querySelector("#mobile-menu");
 const menuToggle = document.querySelector("#mobile-menu-toggle");
+const currentFavoritesLink = document.querySelector('.saved-link[aria-current="page"]');
+
+currentFavoritesLink?.addEventListener("click", (event) => {
+    if (event.button === 0 && !(event.metaKey || event.ctrlKey || event.altKey || event.shiftKey)) {
+        event.preventDefault();
+    }
+});
 
 if (menu && menuToggle) {
     function setMenuOpen(open) {
@@ -44,17 +51,40 @@ if (catalogFilters) {
     narrowScreen.addEventListener("change", adjustFilters);
 }
 
+function showPhotoUnavailable(image) {
+    image.hidden = true;
+    const frame = image.closest("[data-photo-frame]");
+    frame.classList.add("photo-unavailable");
+    const message = frame.querySelector("[data-photo-message]");
+    if (message) message.hidden = false;
+}
+
+document.addEventListener("error", (event) => {
+    if (event.target instanceof HTMLImageElement && event.target.hasAttribute("data-public-photo")) {
+        showPhotoUnavailable(event.target);
+    }
+}, true);
+
+for (const image of document.querySelectorAll("img[data-public-photo][src]")) {
+    if (image.complete && !image.naturalWidth) showPhotoUnavailable(image);
+}
+
 const gallery = document.querySelector("[data-gallery]");
 if (gallery) {
     const dialog = gallery.querySelector("dialog");
     const photos = [...gallery.querySelectorAll("[data-gallery-photo]")];
     const image = dialog.querySelector("[data-full-photo]");
+    const frame = dialog.querySelector("[data-photo-frame]");
+    const unavailableMessage = frame.querySelector("[data-photo-message]");
     const caption = dialog.querySelector("[data-caption]");
     const counter = dialog.querySelector("[data-photo-count]");
     let index = 0;
 
     function showPhoto(next) {
         index = (next + photos.length) % photos.length;
+        image.hidden = false;
+        frame.classList.remove("photo-unavailable");
+        unavailableMessage.hidden = true;
         image.src = photos[index].href;
         image.alt = photos[index].dataset.alt;
         caption.textContent = image.alt;

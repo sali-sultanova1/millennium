@@ -8,6 +8,7 @@ from django.core.validators import MaxLengthValidator
 from django.db.models import Q
 
 from accounts.models import User
+from catalog.forms import BoundedImageField
 from catalog.models import Destination, Tour
 
 
@@ -15,7 +16,7 @@ class MultipleImageInput(forms.FileInput):
     allow_multiple_selected = True
 
 
-class MultipleImageField(forms.ImageField):
+class MultipleImageField(BoundedImageField):
     widget = MultipleImageInput
 
     def clean(self, data, initial=None):
@@ -51,6 +52,7 @@ class DestinationForm(forms.ModelForm):
         fields = ("name", "image", "is_active")
         labels = {"name": "Название направления", "is_active": "Показывать на сайте"}
         widgets = {"image": forms.FileInput}
+        field_classes = {"image": BoundedImageField}
 
 
 class ManagerLoginForm(AuthenticationForm):

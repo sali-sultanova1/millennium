@@ -1,17 +1,11 @@
 from django.core.paginator import Paginator
-from django.db.models import Case, F, Q, When
+from django.db.models import Case, F, When
 from django.shortcuts import get_object_or_404, render
+from django.views.decorators.cache import never_cache
 
 from .forms import CatalogFilterForm
 from .models import Destination, Tour
-
-
-def published_tours():
-    return (
-        Tour.objects.filter(is_active=True, destination__is_active=True)
-        .select_related("destination")
-        .prefetch_related("images")
-    )
+from .selection import parse_tour_ids, published_tours, selected_published_tours
 
 
 def search_options(tours):
@@ -28,9 +22,7 @@ def search_options(tours):
 
 def tour_list_view(request):
     filter_form = CatalogFilterForm(request.GET)
-    tours = published_tours().filter(
-        Q(departure_date__isnull=True) | Q(departure_date__gte=filter_form.today)
-    )
+    tours = published_tours(today=filter_form.today)
     context = search_options(tours)
 
     destination = request.GET.get("destination", "")
@@ -105,17 +97,10 @@ def favorites_view(request):
     return render(request, "catalog/favorites.html")
 
 
+@never_cache
 def favorites_items_view(request):
-    ids = []
-    for raw_id in request.GET.getlist("ids"):
-        try:
-            tour_id = int(raw_id)
-        except ValueError:
-            continue
-        if 0 < tour_id <= 2**63 - 1:
-            ids.append(tour_id)
-
-    tours = published_tours().filter(pk__in=ids)
+    ids = parse_tour_ids(request.GET.getlist("ids"))
+    tours = selected_published_tours(ids)
     return render(request, "catalog/favorites_items.html", {
         "tours": tours,
         "selection_mode": request.GET.get("mode") == "selection",

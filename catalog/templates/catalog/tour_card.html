@@ -2,10 +2,10 @@
 <article class="tour-card">
     {% url 'catalog:tour_detail' slug=tour.slug as tour_url %}
     {% with cover=tour.images.all.0 landscape=tour.destination|destination_photo small=tour.destination|destination_photo:"small" %}
-    <div class="card-media{% if not cover and not landscape %} type-tile{% endif %}">
+    <div class="card-media{% if not cover and not landscape %} type-tile{% endif %}" data-photo-frame>
         <a href="{{ tour_url }}" class="cover-link" tabindex="-1" aria-hidden="true">
-            {% if cover %}<img src="{{ cover.image.url }}" alt="" width="720" height="420" loading="lazy" decoding="async">
-            {% elif landscape %}<img src="{{ small }}"{% if not tour.destination.image %} srcset="{{ small }} 480w, {{ landscape }} 1120w" sizes="(max-width: 640px) 92vw, (max-width: 960px) 47vw, 400px"{% endif %} alt="" width="720" height="420" loading="lazy" decoding="async">
+            {% if cover %}<img data-public-photo src="{{ cover.image.url }}" alt="" width="720" height="420" loading="lazy" decoding="async">
+            {% elif landscape %}<img data-public-photo src="{{ small }}"{% if not tour.destination.image %} srcset="{{ small }} 480w, {{ landscape }} 1120w" sizes="(max-width: 640px) 92vw, (max-width: 960px) 47vw, 400px"{% endif %} alt="" width="720" height="420" loading="lazy" decoding="async">
             {% else %}<span class="type-title">{{ tour.destination.name }}</span>{% endif %}
         </a>
         {% if not cover and landscape %}<span class="photo-note">Фото направления</span>{% endif %}

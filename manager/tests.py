@@ -1,13 +1,44 @@
 
+from unittest.mock import patch
+
 from django.contrib.auth.models import Group
-from django.test import Client, TestCase
+from django.core.exceptions import ValidationError
+from django.core.files.uploadedfile import SimpleUploadedFile
+from django.test import Client, TestCase, override_settings
 from django.urls import reverse
 
 from accounts.models import User
-from catalog.models import Destination, Tour
+from catalog.models import Destination, Tour, TourImage
 from inquiries.models import Inquiry
 
+from .forms import DestinationForm, TourDraftForm
 from .signals import MANAGERS_GROUP_NAME
+from .tour_photos import remove_tour_photo
+
+
+class ManagerPhotoSafetyTests(TestCase):
+    def test_both_photo_fields_check_file_size(self):
+        photo = SimpleUploadedFile("photo.png", b"test")
+        photo.size = 15 * 1024 * 1024 + 1
+        for form, field, upload in (
+            (DestinationForm(), "image", photo),
+            (TourDraftForm(), "photos", [photo]),
+        ):
+            with self.subTest(field=field):
+                with self.assertRaisesMessage(ValidationError, "15 МБ"):
+                    form.fields[field].clean(upload)
+
+    @override_settings(MEDIA_DELETE_UNREFERENCED_FILES=False)
+    def test_removing_shared_photo_keeps_storage_file(self):
+        destination = Destination.objects.create(name="Китай", slug="china-photo")
+        tour = Tour.objects.create(destination=destination, title="Тур", slug="tour-photo")
+        photo = TourImage.objects.create(tour=tour, image="shared.png")
+        photo_id = photo.pk
+        with patch.object(photo.image.storage, "delete") as delete:
+            with self.captureOnCommitCallbacks(execute=True):
+                remove_tour_photo(photo)
+            delete.assert_not_called()
+        self.assertFalse(TourImage.objects.filter(pk=photo_id).exists())
 
 
 class ManagerTourSearchTests(TestCase):

@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+
+{% block title %}Слишком много запросов — Миллениум{% endblock %}
+
+{% block content %}
+<section class="wrap page">
+    <div class="empty">
+        <h1>Слишком много запросов</h1>
+        <p>Подождите несколько минут и попробуйте снова.</p>
+        <a class="btn secondary" href="{% url 'home' %}">На главную</a>
+    </div>
+</section>
+{% endblock %}

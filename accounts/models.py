@@ -30,3 +30,9 @@ class User(AbstractUser):
             secret=session_hash,
             algorithm="sha256",
         ).hexdigest()
+
+
+class RequestLimit(models.Model):
+    key = models.CharField(max_length=64, primary_key=True)
+    count = models.PositiveSmallIntegerField()
+    resets_at = models.DateTimeField(db_index=True)

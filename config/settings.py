@@ -34,6 +34,7 @@ MIDDLEWARE = [
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
+    "accounts.rate_limits.RequestRateLimitMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
@@ -103,6 +104,8 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 AUTH_USER_MODEL = "accounts.User"
 
+RATE_LIMIT_CLIENT_IP_HEADER = env("RATE_LIMIT_CLIENT_IP_HEADER", default="")
+
 INQUIRY_NOTIFICATIONS_ENABLED = env.bool("INQUIRY_NOTIFICATIONS_ENABLED", default=False)
 INQUIRY_NOTIFICATION_BASE_URL = env("INQUIRY_NOTIFICATION_BASE_URL", default="").strip().rstrip("/")
 if INQUIRY_NOTIFICATIONS_ENABLED:
@@ -124,6 +127,7 @@ MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
 
 MEDIA_USE_S3 = env.bool("MEDIA_USE_S3", default=False)
+MEDIA_DELETE_UNREFERENCED_FILES = env.bool("MEDIA_DELETE_UNREFERENCED_FILES", default=not MEDIA_USE_S3)
 
 STORAGES = {
     "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},

@@ -3,9 +3,9 @@
 <article class="favorite-row{% if selection_mode %} picker-row{% endif %}" data-favorite-card>
     {% if not selection_mode %}
         {% with cover=tour.images.all.0 landscape=tour.destination|destination_photo:"small" %}
-        <div class="row-thumb{% if not cover and not landscape %} type-tile{% endif %}" aria-hidden="true">
-            {% if cover %}<img src="{{ cover.image.url }}" alt="" width="130" height="96" loading="lazy">
-            {% elif landscape %}<img src="{{ landscape }}" alt="" width="130" height="96" loading="lazy">{% endif %}
+        <div class="row-thumb{% if not cover and not landscape %} type-tile{% endif %}" data-photo-frame aria-hidden="true">
+            {% if cover %}<img data-public-photo src="{{ cover.image.url }}" alt="" width="130" height="96" loading="lazy">
+            {% elif landscape %}<img data-public-photo src="{{ landscape }}" alt="" width="130" height="96" loading="lazy">{% endif %}
         </div>
         {% endwith %}
     {% endif %}

@@ -62,7 +62,9 @@ async function loadFavoriteItems(list, ids, signal) {
     try {
         const response = await fetch(url, {signal});
         if (!response.ok) throw new Error("Favorites request failed");
-        list.innerHTML = await response.text();
+        const html = await response.text();
+        if (signal?.aborted) return false;
+        list.innerHTML = html;
         return true;
     } catch {
         if (signal?.aborted) return false;

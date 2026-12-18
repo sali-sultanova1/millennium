@@ -3,6 +3,7 @@ from functools import partial
 from pathlib import Path
 from uuid import uuid4
 
+from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db import transaction
 
@@ -68,4 +69,5 @@ def save_tour_photos(tour, photo_forms, ordered_photos):
 def remove_tour_photo(photo):
     remove_file = partial(delete_unused_photo, photo.image.storage, photo.image.name)
     photo.delete()
-    transaction.on_commit(remove_file, robust=True)
+    if settings.MEDIA_DELETE_UNREFERENCED_FILES:
+        transaction.on_commit(remove_file, robust=True)

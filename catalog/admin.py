@@ -1,12 +1,15 @@
 from django.contrib import admin
+from django.db.models import ImageField
 
-from catalog.models import Destination, Tour, TourImage
+from .forms import BoundedImageField
+from .models import Destination, Tour, TourImage
 
 
 class TourImageInline(admin.TabularInline):
     model = TourImage
     extra = 1
     fields = ("image", "alt_text", "sort_order")
+    formfield_overrides = {ImageField: {"form_class": BoundedImageField}}
 
 @admin.register(Destination)
 class DestinationAdmin(admin.ModelAdmin):
@@ -14,6 +17,7 @@ class DestinationAdmin(admin.ModelAdmin):
     list_filter = ("is_active",)
     search_fields = ("name",)
     prepopulated_fields = {"slug": ("name",)}
+    formfield_overrides = {ImageField: {"form_class": BoundedImageField}}
 
 @admin.register(Tour)
 class TourAdmin(admin.ModelAdmin):

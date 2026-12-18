@@ -23,9 +23,9 @@
         <div data-gallery class="gallery-area">
             <div class="gallery-grid{% if photos|length == 1 %} single-photo{% elif photos|length == 2 %} two-photos{% endif %}" aria-label="Фотографии тура">
                 {% for photo in photos %}
-                <a href="{{ photo.image.url }}" class="gallery-cell" data-gallery-photo data-alt="{{ photo.alt_text|default:tour.title }}" aria-label="Открыть фото {{ forloop.counter }} из {{ photos|length }}{% if photo.alt_text %}. {{ photo.alt_text }}{% endif %}"{% if forloop.counter > 3 %} hidden{% endif %}>
+                <a href="{{ photo.image.url }}" class="gallery-cell" data-photo-frame data-gallery-photo data-alt="{{ photo.alt_text|default:tour.title }}" aria-label="Открыть фото {{ forloop.counter }} из {{ photos|length }}{% if photo.alt_text %}. {{ photo.alt_text }}{% endif %}"{% if forloop.counter > 3 %} hidden{% endif %}>
                     {% if forloop.counter <= 3 %}
-                    <img src="{{ photo.image.url }}" alt="{{ photo.alt_text|default:tour.title }}" width="940" height="550"{% if not forloop.first %} loading="lazy"{% endif %}>
+                    <img data-public-photo src="{{ photo.image.url }}" alt="{{ photo.alt_text|default:tour.title }}" width="940" height="550"{% if not forloop.first %} loading="lazy"{% endif %}>
                     {% if forloop.first %}<span class="photo-trigger"><span class="icon i-expand" aria-hidden="true"></span>Смотреть фото <span class="gallery-count">{{ photos|length }}</span></span>{% endif %}
                     {% endif %}
                 </a>
@@ -34,7 +34,10 @@
             {% if photos|length > 3 %}<noscript><p class="more-photos">{% for photo in photos|slice:"3:" %}<a href="{{ photo.image.url }}">Фото {{ forloop.counter|add:3 }}</a> {% endfor %}</p></noscript>{% endif %}
             <dialog class="photo-dialog" aria-label="Фотографии тура">
                 <header class="viewer-head"><p class="viewer-caption" data-caption aria-live="polite"></p><button class="viewer-close" type="button" data-close aria-label="Закрыть просмотр"><span class="icon i-close" aria-hidden="true"></span></button></header>
-                <div class="viewer-frame"><img data-full-photo alt=""></div>
+                <div class="viewer-frame" data-photo-frame>
+                    <img data-public-photo data-full-photo alt="">
+                    <p data-photo-message hidden>Фото недоступно</p>
+                </div>
                 <footer class="viewer-footer">
                     {% if photos|length > 1 %}<button class="viewer-control" type="button" data-previous aria-label="Предыдущее фото"><span class="icon i-prev" aria-hidden="true"></span></button>{% endif %}
                     <span data-photo-count></span>
@@ -43,7 +46,7 @@
             </dialog>
         </div>
     {% elif landscape %}
-        <figure class="landscape-cover"><img src="{{ landscape }}" alt="Пейзаж направления «{{ tour.destination.name }}»" width="1120" height="590"><figcaption>Фото направления · {{ tour.destination.name }}</figcaption></figure>
+        <figure class="landscape-cover" data-photo-frame><img data-public-photo src="{{ landscape }}" alt="Пейзаж направления «{{ tour.destination.name }}»" width="1120" height="590"><figcaption>Фото направления · {{ tour.destination.name }}</figcaption></figure>
     {% endif %}
     {% endwith %}
     <div class="detail-grid">
