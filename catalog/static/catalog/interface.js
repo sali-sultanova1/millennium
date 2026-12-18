@@ -1,24 +1,32 @@
 const menu = document.querySelector("#mobile-menu");
+const menuToggle = document.querySelector("#mobile-menu-toggle");
 
-if (menu) {
-    const menuToggle = menu.querySelector("summary");
+if (menu && menuToggle) {
+    function setMenuOpen(open) {
+        menu.hidden = !open;
+        menuToggle.setAttribute("aria-expanded", String(open));
+    }
 
-    menuToggle.addEventListener("click", (event) => {
-        event.preventDefault();
-        menu.open = !menu.open;
-    });
+    setMenuOpen(false);
+    menu.classList.add("mobile-menu-dropdown");
+    menuToggle.hidden = false;
+
+    menuToggle.addEventListener("click", () => setMenuOpen(menu.hidden));
     document.addEventListener("pointerdown", (event) => {
-        if (menu.open && !menu.contains(event.target)) menu.open = false;
+        if (!menu.hidden && !menu.contains(event.target) && !menuToggle.contains(event.target)) {
+            setMenuOpen(false);
+        }
     });
     menu.addEventListener("click", (event) => {
-        if (event.target.closest("a")) menu.open = false;
+        if (event.target.closest("a")) setMenuOpen(false);
     });
     document.addEventListener("keydown", (event) => {
-        if (event.key === "Escape" && menu.open) {
-            menu.open = false;
+        if (event.key === "Escape" && !menu.hidden) {
+            setMenuOpen(false);
             menuToggle.focus();
         }
     });
+    window.addEventListener("pagehide", () => setMenuOpen(false));
 }
 
 const catalogFilters = document.querySelector(".catalog-filters");
