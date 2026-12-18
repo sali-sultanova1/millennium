@@ -60,8 +60,15 @@ class ManagerLoginForm(AuthenticationForm):
         super().__init__(*args, **kwargs)
         identifier = self.fields["username"]
         identifier.label = "Логин или электронная почта"
+        identifier.label_suffix = ""
         identifier.max_length = User._meta.get_field("email").max_length
-        identifier.widget.attrs.update({"maxlength": identifier.max_length, "autocomplete": "username"})
+        identifier.widget.attrs.pop("autofocus", None)
+        identifier.widget.attrs.update({
+            "maxlength": identifier.max_length,
+            "autocomplete": "username",
+            "autocorrect": "off",
+            "spellcheck": "false",
+        })
         identifier.validators.append(MaxLengthValidator(identifier.max_length))
 
     def clean(self):
@@ -120,6 +127,10 @@ class EmployeeCreationForm(UserCreationForm):
         fields = EmployeeDetailsForm.Meta.fields
         labels = EmployeeDetailsForm.Meta.labels
         widgets = EmployeeDetailsForm.Meta.widgets
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["username"].widget.attrs.pop("autofocus", None)
 
     def clean_username(self):
         return clean_employee_username(self.cleaned_data["username"])

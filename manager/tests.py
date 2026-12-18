@@ -81,6 +81,20 @@ class ManagerTeamTests(TestCase):
         cls.group = Group.objects.get(name=MANAGERS_GROUP_NAME)
         cls.employee.groups.add(cls.group)
 
+    def test_login_form_keeps_autofill_without_autofocus(self):
+        response = self.client.get(reverse("manager:login"))
+
+        self.assertNotContains(response, " autofocus")
+        self.assertContains(response, 'autocomplete="username"')
+        self.assertContains(response, 'autocomplete="current-password"')
+
+    def test_employee_creation_form_renders_without_autofocus(self):
+        self.client.force_login(self.owner)
+
+        response = self.client.get(reverse("manager:employees"))
+
+        self.assertNotContains(response, " autofocus")
+
     def test_owner_creates_manager_without_admin_permissions(self):
         self.client.force_login(self.owner)
         url = reverse("manager:employees")
