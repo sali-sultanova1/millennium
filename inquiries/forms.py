@@ -4,6 +4,20 @@ from accounts.validators import validate_phone_number
 
 from .models import Inquiry
 
+TRIP_PREFERENCE_FIELDS = (
+    "preferred_destinations",
+    "departure_city",
+    "departure_date_from",
+    "departure_date_to",
+    "nights_min",
+    "nights_max",
+    "adults",
+    "children",
+    "children_ages",
+    "budget_max",
+    "budget_currency",
+)
+
 
 class InquiryForm(forms.ModelForm):
     class Meta:
@@ -11,17 +25,7 @@ class InquiryForm(forms.ModelForm):
         fields = (
             "name",
             "phone",
-            "preferred_destinations",
-            "departure_city",
-            "departure_date_from",
-            "departure_date_to",
-            "nights_min",
-            "nights_max",
-            "adults",
-            "children",
-            "children_ages",
-            "budget_max",
-            "budget_currency",
+            *TRIP_PREFERENCE_FIELDS,
             "comment",
             "contact_method",
         )
@@ -39,6 +43,10 @@ class InquiryForm(forms.ModelForm):
         for name, prompt in (("contact_method", "Выберите способ связи"), ("budget_currency", "Выберите валюту")):
             field = self.fields[name]
             field.choices = [("", prompt), *((value, label) for value, label in field.choices if value != "")]
+
+    @property
+    def has_preference_errors(self):
+        return any(field in self.errors for field in TRIP_PREFERENCE_FIELDS)
 
     def clean_phone(self):
         phone = self.cleaned_data["phone"]

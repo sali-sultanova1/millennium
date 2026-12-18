@@ -570,6 +570,23 @@ class SelectionInquiryViewTests(TestCase):
         self.url = reverse("inquiries:create")
         self.data = {"name": "Анна", "phone": "+7 (900) 123-45-67", "contact_method": Inquiry.ContactMethod.WHATSAPP}
 
+    def test_trip_preferences_are_closed_on_initial_get(self):
+        response = self.client.get(self.url)
+
+        self.assertContains(response, '<details class="preferences">')
+
+    def test_contact_error_keeps_trip_preferences_closed(self):
+        response = self.client.post(self.url, {**self.data, "phone": "invalid"})
+
+        self.assertIn("phone", response.context["form"].errors)
+        self.assertContains(response, '<details class="preferences">')
+
+    def test_trip_preference_error_opens_the_section(self):
+        response = self.client.post(self.url, {**self.data, "adults": "0"})
+
+        self.assertIn("adults", response.context["form"].errors)
+        self.assertContains(response, '<details class="preferences" open>')
+
     def test_post_without_ids_creates_selection_inquiry_without_tours(self):
         response = self.client.post(self.url, self.data)
 

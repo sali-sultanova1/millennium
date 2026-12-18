@@ -50,7 +50,7 @@
                         {% include "inquiries/partials/field.html" with field=form.contact_method wide=True only %}
                     </div>
                 </fieldset>
-                <details class="preferences"{% if show_favorites_picker or form.errors %} open{% endif %}>
+                <details class="preferences"{% if form.has_preference_errors %} open{% endif %}>
                     <summary>Пожелания к поездке <small>По желанию</small></summary>
                     <div class="field-grid">
                         {% include "inquiries/partials/field.html" with field=form.preferred_destinations only %}
