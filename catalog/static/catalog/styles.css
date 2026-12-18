@@ -30,7 +30,10 @@ a { color: inherit; text-underline-offset: .2em; }
 a:hover { color: var(--rose); }
 button, input, select, textarea, summary { font: inherit; color: inherit; }
 button, select, summary { cursor: pointer; }
-button, summary, a { -webkit-tap-highlight-color: transparent; }
+button, summary, a { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+select, input:is([type=checkbox], [type=radio]), label[for] { touch-action: manipulation; }
+.mobile-menu-toggle, .saved-link, [data-favorite-id], [data-remove-favorite-id],
+.viewer-control, .viewer-close, [data-photo-move], .minor-actions button { touch-action: none; }
 button:disabled { opacity: .55; cursor: default; }
 :where(a, button, summary, input, select, textarea):focus-visible { outline: 3px solid #1573aa; outline-offset: 3px; }
 [hidden] { display: none !important; }
@@ -85,7 +88,7 @@ button:disabled { opacity: .55; cursor: default; }
 .saved-link, .mobile-menu-toggle { display: grid; place-items: center; flex: none; width: 2.75rem; height: 2.75rem; border: 1px solid var(--edge); border-radius: 10px; color: var(--navy); background: #fff; }
 .saved-link:hover, .mobile-menu-toggle:hover { background: #f3f9fd; }
 .saved-link .icon { width: 1.23rem; height: 1.23rem; }
-.mobile-menu-toggle { position: relative; padding: 0; touch-action: none; }
+.mobile-menu-toggle { position: relative; padding: 0; }
 .mobile-menu-toggle, .mobile-menu { display: none; }
 summary::-webkit-details-marker { display: none; }
 .hamburger { position: absolute; inset: 0; margin: auto; width: 1.1rem; height: .77rem; border-block: 2px solid currentColor; pointer-events: none; }
